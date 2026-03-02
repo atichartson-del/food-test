@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍱 Royal Buffet — ระบบสั่งอาหารและบัญชี</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+
+  <!-- CUSTOM CURSOR -->
+  <div id="cursor"></div>
+  <div id="cursorRing"></div>
+
+  <!-- TOAST -->
+  <div id="toastContainer"></div>
+
+  <!-- LOADER -->
+  <div id="loader">
+    <div class="loader-plate">
+      <div class="plate-ring"></div>
+      <div class="plate-ring r2"></div>
+      <div class="plate-icon">🍽️</div>
+    </div>
+    <p class="loader-text">กำลังเตรียมโต๊ะอาหาร...</p>
+    <div class="loader-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- PARTICLES -->
+  <canvas id="particles"></canvas>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <nav id="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">👑</span>
+      <span class="brand-name">Royal <em>Buffet</em></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-page="order"><i class="fas fa-utensils"></i> สั่งอาหาร</button>
+      <button class="nav-tab" data-page="cart"><i class="fas fa-shopping-basket"></i> ตะกร้า <span class="cart-badge" id="cartBadge">0</span></button>
+      <button class="nav-tab" data-page="orders"><i class="fas fa-receipt"></i> ออเดอร์</button>
+      <button class="nav-tab" data-page="finance"><i class="fas fa-chart-line"></i> บัญชี</button>
+    </div>
+    <div class="nav-time" id="navTime"></div>
+    <button class="nav-menu-btn" id="menuToggle"><i class="fas fa-bars"></i></button>
+  </nav>
+
+  <!-- ===================== PAGE: ORDER ===================== -->
+  <main class="page active" id="page-order">
+
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+      <div class="hero-bg-orbs">
+        <div class="orb o1"></div>
+        <div class="orb o2"></div>
+        <div class="orb o3"></div>
+      </div>
+      <div class="hero-content">
+        <div class="hero-tag">✨ All You Can Eat</div>
+        <h1 class="hero-title">บุฟเฟ่ต์หรู<br/><span>อาหารนานาชาติ</span></h1>
+        <p class="hero-sub">เลือกเมนูที่คุณชอบ สั่งได้ไม่อั้น เติมฟรีทุกเมนู</p>
+        <div class="hero-price-row">
+          <div class="price-pill">ผู้ใหญ่ <strong>฿599</strong>/คน</div>
+          <div class="price-pill">เด็ก <strong>฿299</strong>/คน</div>
+          <div class="price-pill">นักเรียน <strong>฿399</strong>/คน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE INFO BAR -->
+    <div class="table-bar" id="tableBar">
+      <div class="table-info-row">
+        <div class="table-field">
+          <label>🪑 โต๊ะที่</label>
+          <input type="number" id="tableNum" min="1" max="50" value="1" class="table-input" />
+        </div>
+        <div class="table-field">
+          <label>👥 จำนวนผู้ใหญ่</label>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="adjustGuests('adult',-1)">−</button>
+            <span id="adultCount">2</span>
+            <button class="qty-btn" onclick="adjustGuests('adult',1)">+</button>
+          </div>
+        </div>
+        <div class="table-field">
+          <label>🧒 เด็ก</label>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="adjustGuests('child',-1)">−</button>
+            <span id="childCount">0</span>
+            <button class="qty-btn" onclick="adjustGuests('child',1)">+</button>
+          </div>
+        </div>
+        <div class="table-field">
+          <label>🎓 นักเรียน</label>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="adjustGuests('student',-1)">−</button>
+            <span id="studentCount">0</span>
+            <button class="qty-btn" onclick="adjustGuests('student',1)">+</button>
+          </div>
+        </div>
+        <div class="table-total-box">
+          <span class="tl-label">ราคาโต๊ะ</span>
+          <span class="tl-amount" id="tableTotal">฿1,198</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORY FILTER -->
+    <div class="category-bar">
+      <button class="cat-btn active" data-cat="all">🍽️ ทั้งหมด</button>
+      <button class="cat-btn" data-cat="thai">🇹🇭 ไทย</button>
+      <button class="cat-btn" data-cat="japanese">🍣 ญี่ปุ่น</button>
+      <button class="cat-btn" data-cat="seafood">🦞 ซีฟู้ด</button>
+      <button class="cat-btn" data-cat="grill">🔥 ปิ้งย่าง</button>
+      <button class="cat-btn" data-cat="dessert">🍮 ของหวาน</button>
+      <button class="cat-btn" data-cat="drink">🥤 เครื่องดื่ม</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-bar-wrap">
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="ค้นหาเมนู..." />
+        <button class="clear-search" id="clearSearch">✕</button>
+      </div>
+    </div>
+
+    <!-- MENU GRID -->
+    <div class="menu-grid" id="menuGrid"></div>
+
+  </main>
+
+  <!-- ===================== PAGE: CART ===================== -->
+  <main class="page" id="page-cart">
+    <div class="page-header">
+      <h2 class="page-title"><i class="fas fa-shopping-basket"></i> ตะกร้าสั่งอาหาร</h2>
+    </div>
+    <div class="cart-layout">
+      <div class="cart-list" id="cartList">
+        <div class="empty-state" id="cartEmpty">
+          <div class="empty-icon">🛒</div>
+          <p>ยังไม่มีรายการในตะกร้า</p>
+          <button class="btn-go" onclick="switchPage('order')">เลือกเมนูเลย</button>
+        </div>
+      </div>
+      <div class="cart-summary" id="cartSummary">
+        <div class="summary-card">
+          <h3>สรุปออเดอร์</h3>
+          <div class="summary-row"><span>ค่าบุฟเฟ่ต์โต๊ะ</span><span id="s-buffet">฿0</span></div>
+          <div class="summary-row"><span>รายการพิเศษ</span><span id="s-extra">฿0</span></div>
+          <div class="summary-row highlight"><span>รวมทั้งหมด</span><span id="s-total">฿0</span></div>
+          <div class="note-row">
+            <label>หมายเหตุ</label>
+            <textarea id="orderNote" placeholder="แจ้งพิเศษ เช่น ไม่ผัก ไม่เผ็ด..."></textarea>
+          </div>
+          <button class="btn-order" id="placeOrderBtn" onclick="placeOrder()">
+            <i class="fas fa-check-circle"></i> ยืนยันออเดอร์
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE: ORDERS ===================== -->
+  <main class="page" id="page-orders">
+    <div class="page-header">
+      <h2 class="page-title"><i class="fas fa-receipt"></i> รายการออเดอร์วันนี้</h2>
+      <div class="header-actions">
+        <button class="btn-sm" onclick="clearAllOrders()"><i class="fas fa-trash"></i> ล้างทั้งหมด</button>
+      </div>
+    </div>
+    <div class="orders-stats" id="ordersStats">
+      <div class="ostat-card green"><div class="ostat-icon">📋</div><div><p>ออเดอร์ทั้งหมด</p><strong id="stat-total-orders">0</strong></div></div>
+      <div class="ostat-card blue"><div class="ostat-icon">⏳</div><div><p>รอดำเนินการ</p><strong id="stat-pending">0</strong></div></div>
+      <div class="ostat-card orange"><div class="ostat-icon">🍳</div><div><p>กำลังปรุง</p><strong id="stat-cooking">0</strong></div></div>
+      <div class="ostat-card gold"><div class="ostat-icon">✅</div><div><p>เสร็จแล้ว</p><strong id="stat-done">0</strong></div></div>
+    </div>
+    <div class="orders-list" id="ordersList">
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>ยังไม่มีออเดอร์</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================== PAGE: FINANCE ===================== -->
+  <main class="page" id="page-finance">
+    <div class="page-header">
+      <h2 class="page-title"><i class="fas fa-chart-line"></i> รายรับ-รายจ่าย</h2>
+      <div class="header-actions">
+        <select id="financeFilter" onchange="renderFinance()">
+          <option value="today">วันนี้</option>
+          <option value="week">7 วันล่าสุด</option>
+          <option value="month">เดือนนี้</option>
+          <option value="all">ทั้งหมด</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPI CARDS -->
+    <div class="kpi-row">
+      <div class="kpi-card income"><div class="kpi-icon">💰</div><div><p>รายรับรวม</p><strong id="kpi-income">฿0</strong></div><div class="kpi-trend up" id="trend-income">+0%</div></div>
+      <div class="kpi-card expense"><div class="kpi-icon">📤</div><div><p>รายจ่ายรวม</p><strong id="kpi-expense">฿0</strong></div><div class="kpi-trend down" id="trend-expense">+0%</div></div>
+      <div class="kpi-card profit"><div class="kpi-icon">📈</div><div><p>กำไรสุทธิ</p><strong id="kpi-profit">฿0</strong></div><div class="kpi-trend up" id="trend-profit">+0%</div></div>
+      <div class="kpi-card customers"><div class="kpi-icon">👥</div><div><p>ลูกค้าวันนี้</p><strong id="kpi-customers">0</strong></div><div class="kpi-trend up">คน</div></div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-section">
+      <div class="chart-card">
+        <h3>กราฟรายรับ-รายจ่าย (7 วัน)</h3>
+        <canvas id="financeChart" height="280"></canvas>
+      </div>
+      <div class="chart-card donut-wrap">
+        <h3>หมวดรายจ่าย</h3>
+        <canvas id="donutChart" height="280"></canvas>
+      </div>
+    </div>
+
+    <!-- ADD TRANSACTION -->
+    <div class="transaction-section">
+      <div class="add-transaction-card">
+        <h3><i class="fas fa-plus-circle"></i> เพิ่มรายการ</h3>
+        <div class="tx-form">
+          <div class="tx-type-toggle">
+            <button class="tx-type-btn active" data-type="income" onclick="selectTxType('income')">💰 รายรับ</button>
+            <button class="tx-type-btn" data-type="expense" onclick="selectTxType('expense')">📤 รายจ่าย</button>
+          </div>
+          <div class="tx-fields">
+            <div class="tx-field">
+              <label>รายการ</label>
+              <input type="text" id="txName" placeholder="ชื่อรายการ..." />
+            </div>
+            <div class="tx-field">
+              <label>หมวดหมู่</label>
+              <select id="txCat">
+                <option value="sales">ยอดขาย</option>
+                <option value="food">วัตถุดิบอาหาร</option>
+                <option value="staff">ค่าแรงพนักงาน</option>
+                <option value="utility">ค่าสาธารณูปโภค</option>
+                <option value="equipment">อุปกรณ์</option>
+                <option value="other">อื่นๆ</option>
+              </select>
+            </div>
+            <div class="tx-field">
+              <label>จำนวนเงิน (฿)</label>
+              <input type="number" id="txAmount" placeholder="0.00" min="0" />
+            </div>
+            <div class="tx-field">
+              <label>วันที่</label>
+              <input type="date" id="txDate" />
+            </div>
+          </div>
+          <button class="btn-add-tx" onclick="addTransaction()">
+            <i class="fas fa-plus"></i> เพิ่มรายการ
+          </button>
+        </div>
+      </div>
+
+      <!-- TRANSACTION LIST -->
+      <div class="transaction-list-card">
+        <h3><i class="fas fa-list"></i> รายการล่าสุด</h3>
+        <div class="tx-list" id="txList"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================== FLOATING CART BTN ===================== -->
+  <button class="fab-cart" id="fabCart" onclick="switchPage('cart')">
+    <i class="fas fa-shopping-basket"></i>
+    <span id="fabBadge">0</span>
+  </button>
+
+  <!-- ===================== ORDER DETAIL MODAL ===================== -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <div class="modal" id="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-content" id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
